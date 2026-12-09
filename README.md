@@ -91,7 +91,8 @@ primary dashboard's customer exports.
 ## Client Excel formats
 
 The client dropdown is configured by `CLIENT_PROFILES` in `app/page.tsx`.
-Campari America LLC and Jim Beam / Monthly KPI v1 are mapped formats.
+Campari America LLC, Jim Beam and General / Monthly KPI v1 are mapped formats.
+Select General for workbooks matching the Brown Forman November 2026 layout. General uses the inventory summary, movement detail and order KPI tabs, with optional volume, aging, safety and CO₂ data. General measures inventory age at period end and shows emissions only for rows with usable movement inputs.
 Jim Beam includes lot numbers, month-end storage and SKU histories.
 Each new client or version should register its own ID, label, expected-layout description
 and parser after its template is reviewed. Do not reuse a parser for a different

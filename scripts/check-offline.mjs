@@ -10,6 +10,11 @@ assert.ok(!/<script[^>]+src=|<link[^>]+href=/i.test(html), 'No external script o
 assert.ok(html.includes('data:image/png;base64,'), 'Logo embedded');
 const script = html.match(/<script>([\s\S]*)<\/script>/)[1];
 new Script(script);
+assert.ok(!/<\/(?:script|head|body|html)/i.test(script), 'Inline bundle has no closing HTML tags for Live Server to intercept');
+for (const tag of ['head', 'body', 'html']) {
+  assert.equal((html.match(new RegExp(`</${tag}\\s*>`, 'gi')) ?? []).length, 1, `Only the real closing ${tag} tag is present`);
+}
+
 assert.ok(!html.includes('@import "tailwindcss"'), 'Styles compiled');
 
 // Render the unchanged component without a browser to check every blank section.
@@ -46,19 +51,19 @@ for (const forbidden of ['Local processing', 'Source:', 'Overview worksheet', 'I
 assert.ok(!/\bworksheets?\b/i.test(exportedMarkup), 'Export contains no worksheet references');
 assert.ok(exportedMarkup.includes('aria-label="How this is calculated"'), 'Calculation icon has an accessible explanation');
 assert.ok(exportedMarkup.includes('aria-label="About this information"'), 'Direct values use informational wording');
-assert.ok(exportedMarkup.includes('net change is ending minus starting inventory.'), 'Headline calculation explained');
+assert.ok(exportedMarkup.includes('Net change is ending minus starting inventory.'), 'Headline calculation explained');
 assert.ok(exportedMarkup.includes('years equals days divided by 365.25'), 'Safety conversion explained');
 assert.ok(!markup.includes('Source:'), 'Blank dashboard hides report guidance');
 delete globalThis.__WTDC_SNAPSHOT__;
 console.log('PASS: exported view hides worksheet references and distinguishes calculation help from information.');
 
-for (const [name, view, expected] of [['internal blank', markup, 0], ['exported', exportedMarkup, 9]]) {
-  assert.equal((view.match(/class="calculation-help"/g) ?? []).length, expected, `${name}: one icon per report section`);
-  for (const section of view.matchAll(/<section\b[^>]*>([\s\S]*?)<\/section>/g)) {
-    assert.ok((section[1].match(/class="calculation-help"/g) ?? []).length <= 1, `${name}: no section has duplicate help icons`);
-  }
+assert.equal((markup.match(/class="calculation-help"/g) ?? []).length, 0, 'Blank dashboard hides help');
+assert.equal((exportedMarkup.match(/class="calculation-help"/g) ?? []).length, 10, 'Export includes calculation help');
+for (const label of ['Period movement', 'Part numbers', 'Warehouse receipts', 'Missing CO₂ inputs', 'Average cycle', 'Aged cases by age band']) {
+  const context = [...exportedMarkup.matchAll(/class="calculation-context">([\s\S]*?)<details class="calculation-help">/g)];
+  assert.ok(context.some(([, heading]) => heading.includes(label)), `Help appears alongside ${label}`);
 }
-console.log('PASS: each report section has at most one information icon.');
+console.log('PASS: calculation help appears alongside the corresponding metrics.');
 
 for (const view of [markup, exportedMarkup]) {
   for (const match of view.matchAll(/<div class="calculation-body">([\s\S]*?)<\/div>/g)) {

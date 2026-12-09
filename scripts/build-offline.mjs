@@ -10,7 +10,8 @@ const result = await build({
   minify: true, format: 'iife', jsx: 'automatic',
   define: {'process.env.NODE_ENV': '"production"'},
 });
-const js = result.outputFiles[0].text.replaceAll('/wtdc-logo.png', logo).replaceAll('</script', '<\\/script');
+// Escape embedded closing tags so Live Server injects only at the real document boundary.
+const js = result.outputFiles[0].text.replaceAll('/wtdc-logo.png', logo).replace(/<\/(script|head|body|html)/gi, '<\\/$1');
 const styles = await postcss([tailwind()]).process(await readFile('app/globals.css', 'utf8'), {from: 'app/globals.css'});
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

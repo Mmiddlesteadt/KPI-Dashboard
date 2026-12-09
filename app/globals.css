@@ -359,3 +359,39 @@ main[data-report-loaded="false"] .report-actions-grid { grid-template-columns:1f
 /* Space section headings below the pinned navigation after anchor jumps. */
 main { --section-anchor-gap: 1.25rem; }
 main section[id] { scroll-margin-top: calc(var(--section-nav-height, 2.75rem) + var(--section-anchor-gap)); }
+
+.calculation-context {
+  position: relative;
+  min-height: 30px;
+  padding-inline-end: 36px;
+}
+@media screen {
+  .calculation-help {
+    position: relative;
+  }
+  .calculation-help > .calculation-body {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 100%;
+    inset-inline: 0;
+  }
+  .calculation-context > .calculation-help {
+    position: static;
+  }
+  .calculation-context > .calculation-help > .calculation-body {
+    inset-block-start: 30px;
+  }
+}
+
+.calculation-context > .calculation-help { margin: 0; }
+.calculation-context > .calculation-help > summary {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+.calculation-context > p {
+  margin: 0;
+  color: #000;
+  font-size: 13px;
+  line-height: 1.55;
+}
