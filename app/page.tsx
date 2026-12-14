@@ -49,21 +49,27 @@ const CLIENT_PROFILES = [{
   version: "Monthly KPI · v1",
   description: "Requires In Out Summary and In Out Detailed (headings on row 6), plus KPI (headings on row 1). Volume comparisons, aging, safety and CO₂ are optional.",
   parse: parseGeneralWorkbook,
-}, ...["JIT", "Edrington"].map(client => ({
-  id: `${client.toLowerCase()}-pending`,
-  client,
-  version: "Excel format pending",
-  description: `${client}’s Excel template has not been configured yet. Provide its workbook template so the expected worksheets and column mappings can be added.`,
-  parse: null,
-}))];
+}, {
+  id: "jti-v1",
+  client: "JTI",
+  version: "Monthly KPI · v1",
+  description: "Requires In Out Summary and In Out Detailed (headings on row 6), plus JTI’s KPI layout (row 1, including Pick-Up Date and Days Pick-Pick-Up). Volume comparisons, aging, safety and CO₂ are optional.",
+  parse: parseJtiWorkbook,
+}, {
+  id: "edrington-v1",
+  client: "Edrington",
+  version: "Monthly KPI · v1",
+  description: "Requires In Out Summary and In Out Detailed (headings on row 6), plus KPI (headings on row 1). Inbound/outbound history, aging, safety and CO₂ tabs are supported when present.",
+  parse: parseEdringtonWorkbook,
+}];
 
 function findNamedClient(fileName: string) {
   const name = fileName.replace(/\.(xlsx|xls)$/i, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const matchingProfileId = [
     [/\bcampari\b/, "campari-v1"],
     [/\bjim\s*beam\b/, "jim-beam-v1"],
-    [/\bj(?:it|ti)\b/, "jit-pending"],
-    [/\bedrington\b/, "edrington-pending"],
+    [/\bj(?:it|ti)\b/, "jti-v1"],
+    [/\bedrington\b/, "edrington-v1"],
   ].find(([pattern]) => (pattern as RegExp).test(name))?.[1];
   return CLIENT_PROFILES.find(profile => profile.id === matchingProfileId);
 }
@@ -237,6 +243,35 @@ function parseWorkbook(workbook: XLSX.WorkBook, fileName: string, general = fals
 
 export function parseGeneralWorkbook(workbook: XLSX.WorkBook, fileName: string): ReportData {
   return parseWorkbook(workbook, fileName, true);
+}
+
+export function parseJtiWorkbook(workbook: XLSX.WorkBook, fileName: string): ReportData {
+  const kpiName = findSheet(workbook, ["KPI"]);
+  const matrix = sheetMatrix(workbook, kpiName);
+  const expected = ["Number", "PO Number", "PRO Number", "Consignee", "Creation Date", "Confirmation Date", "Days Creation-Confirmation", "Pick Date", "Days Confirmation-Pick", "Pick-Up Date", "Days Pick-Pick-Up", "Booking", "Sailing Date", "Arrival Date"];
+  if (!kpiName || expected.some((heading, index) => String(matrix[0]?.[index] ?? "").trim().toLowerCase() !== heading.toLowerCase())) {
+    throw new Error("JTI: KPI must use the expected row 1 headings, including Pick-Up Date and Days Pick-Pick-Up.");
+  }
+  // JTI's KPI layout supplies downstream shipping dates instead of the shared Notes column.
+  // The dashboard's order metrics use columns 0–10, so retain those unchanged and add Notes for the shared parser.
+  const normalized = {
+    ...workbook,
+    Sheets: {
+      ...workbook.Sheets,
+      [kpiName]: XLSX.utils.aoa_to_sheet(matrix.map((row, index) => index === 0
+        ? ["Number", "PO Number", "PRO Number", "Consignee", "Creation Date", "Confirmation Date", "Days Creation-Confirmation", "Pick Date", "Days Confirmation-Pick", "Delivery Date", "Days Pick-Delivery", "Notes"]
+        : [...row.slice(0, 11), null]), { cellDates: true }),
+    },
+  };
+  const parsed = parseWorkbook(normalized, fileName, true);
+  parsed.customer = "JTI Duty Free U.S.A., Inc.";
+  return parsed;
+}
+
+export function parseEdringtonWorkbook(workbook: XLSX.WorkBook, fileName: string): ReportData {
+  const parsed = parseWorkbook(workbook, fileName, true);
+  parsed.customer = "The Edrington Group USA LLC";
+  return parsed;
 }
 
 export function parseJimBeamWorkbook(workbook: XLSX.WorkBook, fileName: string): ReportData {
