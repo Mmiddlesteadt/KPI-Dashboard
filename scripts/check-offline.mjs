@@ -38,12 +38,21 @@ globalThis.__WTDC_SNAPSHOT__ = {report: {
   fileName: 'private-source.xlsx', customer: 'Example customer', period: 'September 2026',
   reportDate: '2026-09-30T12:00:00.000Z', generatedDate: '',
   movements: [{part: '123456', description: 'Example item', start: 10, inbound: 5, outbound: 3, end: 12}],
-  orders: [], aging: [], details: [], inboundVolumes: [], outboundVolumes: [],
+  orders: [], aging: [], inboundVolumes: [], outboundVolumes: [],
+  details: [{
+    status: 'Active', consignee: 'Example consignee', receipt: 'WR-EXAMPLE',
+    location: 'PO-EXAMPLE', description: 'Example warehouse movement', pieces: 12,
+    packageType: 'Case', entryNumber: '', entryDate: null, customsDate: null, part: '123456',
+  }],
   accidentDays: 8084, accidentAsOf: '9/30/2026', co2: [],
   recognizedSheets: ['In Out Summary', 'KPI', 'Overview'],
 }};
 const {default: ExportedDashboard} = await import('../output/render-check.mjs?export-check');
 const exportedMarkup = renderToStaticMarkup(createElement(ExportedDashboard));
+const linkedDetails = exportedMarkup.match(/<section id="details"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+assert.ok(exportedMarkup.includes('href="#details"'), 'Export links to the warehouse detail explorer');
+assert.ok(linkedDetails.includes('Warehouse movements connected by part number and receipt'), 'Export includes the dashboard warehouse detail explorer');
+assert.ok(linkedDetails.includes('WR-EXAMPLE') && linkedDetails.includes('123456'), 'Export shows the receipt and linked part');
 for (const forbidden of ['Local processing', 'Source:', 'Overview worksheet', 'In Out Summary', 'KPI worksheet',
   'Inventory &gt;1 Year worksheet', 'Comparison worksheet', 'Days Accident Free sheet', 'private-source.xlsx']) {
   assert.ok(!exportedMarkup.includes(forbidden), `Export hides ${forbidden}`);
