@@ -15,7 +15,7 @@ const js = result.outputFiles[0].text.replaceAll('/wtdc-logo.png', logo).replace
 const styles = await postcss([tailwind()]).process(await readFile('app/globals.css', 'utf8'), {from: 'app/globals.css'});
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WTDC Customer Reporting Dashboard</title>
+<title>WTDC KPI Dashboard</title>
 <style>${styles.css}</style></head><body class="antialiased"><div id="root"></div>
 <script>${js}</script></body></html>`;
 await writeFile('index.html', html);
