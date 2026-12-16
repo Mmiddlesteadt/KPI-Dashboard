@@ -34,31 +34,31 @@ type ReportData = { recentReceiptRows?: number; storage?: VolumeSeries[]; skus?:
 const CLIENT_PROFILES = [{
   id: "campari-v1",
   client: "Campari America LLC",
-  version: "Monthly KPI · v1",
+  version: "Monthly KPI",
   description: "Required: In Out Summary and In Out Detailed (headings on row 6), plus KPI (headings on row 1). Optional: Overview, Inbound Comparison, Outbound Comparison, Inventory >1 Year, CO2 and Days Accident Free.",
   parse: parseWorkbook,
 }, {
   id: "jim-beam-v1",
   client: "Jim Beam",
-  version: "Monthly KPI · v1",
+  version: "Monthly KPI",
   description: "Jim Beam format: In Out Summary and In Out Detailed with Lot Number (headings on row 6), KPI (row 1), plus Storage, SKUs, volume comparisons, aging and safety. No Overview sheet is required.",
   parse: parseJimBeamWorkbook,
 }, {
   id: "general-v1",
   client: "General",
-  version: "Monthly KPI · v1",
+  version: "Monthly KPI",
   description: "Requires In Out Summary and In Out Detailed (headings on row 6), plus KPI (headings on row 1). Volume comparisons, aging, safety and CO₂ are optional.",
   parse: parseGeneralWorkbook,
 }, {
   id: "jti-v1",
   client: "JTI",
-  version: "Monthly KPI · v1",
+  version: "Monthly KPI",
   description: "Requires In Out Summary and In Out Detailed (headings on row 6), plus JTI’s KPI layout (row 1, including Pick-Up Date and Days Pick-Pick-Up). Volume comparisons, aging, safety and CO₂ are optional.",
   parse: parseJtiWorkbook,
 }, {
   id: "edrington-v1",
   client: "Edrington",
-  version: "Monthly KPI · v1",
+  version: "Monthly KPI",
   description: "Requires In Out Summary and In Out Detailed (headings on row 6), plus KPI (headings on row 1). Inbound/outbound history, aging, safety and CO₂ tabs are supported when present.",
   parse: parseEdringtonWorkbook,
 }];
